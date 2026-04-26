@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>المسبحة الإلكترونية</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to bottom, #e8f5e9, #ffffff);
+    color: #1b5e20;
+    transition: 0.4s;
+}
+
+body.dark {
+    background: linear-gradient(to bottom, #0d1b2a, #000);
+    color: #fff;
+}
+
+.container {
+    margin-top: 70px;
+}
+
+#counter {
+    font-size: 80px;
+    margin: 20px;
+}
+
+button {
+    padding: 15px 20px;
+    margin: 8px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.tasbeeh {
+    background: #4caf50;
+    color: white;
+}
+
+.reset {
+    background: #e53935;
+    color: white;
+}
+
+.mode {
+    background: #1976d2;
+    color: white;
+}
+</style>
+</head>
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>المسبحة الذكية</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    transition: 0.4s;
+}
+
+/* ☀️ الوضع النهاري */
+body.light {
+    background: url('https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    color: white;
+}
+
+/* 🌙 الوضع الليلي */
+body.dark {
+    background: #061a14;
+    color: white;
+}
+
+.container {
+    text-align: center;
+    padding-top: 40px;
+}
+
+.card {
+    width: 360px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.5);
+    box-shadow: 0 0 20px rgba(0,0,0,0.6);
+}
+
+#zekr {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* 🔵 العداد الدائري */
+.circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 10px solid #00ffb3;
+    margin: 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    transition: 0.3s;
+}
+
+button {
+    padding: 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.tasbeeh { background: #00c896; color: white; }
+.reset { background: red; color: white; }
+.mode { background: #444; color: white; }
+
+select {
+    margin-top: 10px;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+/* شريط تقدم */
+.progress {
+    width: 100%;
+    height: 10px;
+    background: #222;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.bar {
+    height: 10px;
+    width: 0%;
+    background: #00ffb3;
+    border-radius: 10px;
+}
+</style>
+
+</head>
+
+<body class="light">
+
+<div class="container">
+
+<div class="card">
+
+<div id="zekr">سبحان الله</div>
+
+<div class="circle" id="circle">0</div>
+
+<div class="progress">
+    <div class="bar" id="bar"></div>
+</div>
+
+<button class="tasbeeh" onclick="add()">تسبيح</button>
+<button class="reset" onclick="reset()">إعادة</button>
+<button class="mode" onclick="toggleMode()">🌙 / ☀️</button>
+
+<br>
+
+<select id="changeZekr" onchange="changeZekr()">
+    <option>سبحان الله</option>
+    <option>الحمد لله</option>
+    <option>الله أكبر</option>
+    <option>لا إله إلا الله</option>
+    <option>اللهم صلِّ وسلم على سيدنا محمد</option>
+    <option>استغفر الله العظيم</option>
+    <option>سبحان الله وبحمده</option>
+    <option>سبحان الله وبحمده سبحان الله العظيم</option>
+</select>
+
+</div>
+
+</div>
+
+<script>
+
+/* 🎯 الأهداف */
+let goals = {
+    "سبحان الله": 33,
+    "الحمد لله": 33,
+    "الله أكبر": 33,
+    "لا إله إلا الله": 100,
+    "اللهم صلِّ وسلم على سيدنا محمد": 100,
+    "استغفر الله العظيم": 100,
+    "سبحان الله وبحمده": 100,
+    "سبحان الله وبحمده سبحان الله العظيم": 100
+};
+
+/* 💾 حفظ البيانات */
+let data = JSON.parse(localStorage.getItem("tasbeehData")) || {
+    "سبحان الله": 0,
+    "الحمد لله": 0,
+    "الله أكبر": 0,
+    "لا إله إلا الله": 0,
+    "اللهم صلِّ وسلم على سيدنا محمد": 0,
+    "استغفر الله العظيم": 0,
+    "سبحان الله وبحمده": 0,
+    "سبحان الله وبحمده سبحان الله العظيم": 0
+};
+
+let current = "سبحان الله";
+
+updateUI();
+
+function add() {
+    data[current]++;
+    save();
+    updateUI();
+
+    navigator.vibrate(80);
+
+    if(data[current] === goals[current]){
+        alert("🎉 تقبل الله ❤️ وصلت الهدف!");
+    }
+}
+
+function reset() {
+    data[current] = 0;
+    save();
+    updateUI();
+}
+
+function changeZekr() {
+    current = document.getElementById("changeZekr").value;
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById("zekr").innerText = current;
+    document.getElementById("circle").innerText = data[current];
+
+    let percent = (data[current] / goals[current]) * 100;
+    document.getElementById("bar").style.width = percent + "%";
+
+    let circle = document.getElementById("circle");
+
+    if(current === "سبحان الله") circle.style.borderColor = "#00ffb3";
+    if(current === "الحمد لله") circle.style.borderColor = "#ffd700";
+    if(current === "الله أكبر") circle.style.borderColor = "#ff6b6b";
+    if(current === "لا إله إلا الله") circle.style.borderColor = "#4dabf7";
+    if(current === "اللهم صلِّ وسلم على سيدنا محمد") circle.style.borderColor = "#ff9ff3";
+    if(current === "استغفر الله العظيم") circle.style.borderColor = "#4dabf7";
+    if(current === "سبحان الله وبحمده") circle.style.borderColor = "#ffa94d";
+    if(current === "سبحان الله وبحمده سبحان الله العظيم") circle.style.borderColor = "#b197fc";
+}
+
+function save() {
+    localStorage.setItem("tasbeehData", JSON.stringify(data));
+}
+
+/* 🌙 / ☀️ */
+function toggleMode() {
+    document.body.classList.toggle("dark");
+    document.body.classList.toggle("light");
+}
+
+document.body.classList.add("light");
+
+</script>
+
+</body>
+</html>
